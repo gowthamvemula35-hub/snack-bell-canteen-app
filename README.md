@@ -1,16 +1,51 @@
-SNACK BELL is a standalone React web application built to eliminate rush-hour counter bottlenecks at college canteens. Designed for ACE Engineering College (aceec.ac.in), it streamlines student ordering, digital payments, and counter fulfillment in a responsive, single-page interface backed by localStorage persistence.
+# SNACK BELL — Campus Smart Canteen
 
-Core Features:
-Student Ordering & Nutrition: Students sign in using their college roll numbers, browse food photo cards with prep times, and check calorie, protein, and carbohydrate breakdowns before adding items to a cart with toggleable 5% GST.
+React 18 + Vite + Tailwind CSS project, converted from the single-file `snack_bell_complete_standalone_website.html`.
+All features are unchanged: student login with roll-number validation, menu, cart, UPI QR payment, 3-digit pickup tokens,
+live order tracker, digital receipts, admin token validator, menu manager, sales analytics, the draggable "Snacksy" AI
+assistant and the Dev Tools panel. No backend is required: data lives in the browser's `localStorage` (`snackbell_*` keys).
 
-UPI Checkout & 3-Digit Tokens:
-Instant UPI QR payment generates a digital receipt and a collision-free, single-use 3-digit pickup token (100–999) to eliminate queue confusion at the counter.
+## Run
 
-Snacksy AI Assistant:
-A freely draggable, context-aware circular assistant answers student questions on menu items, prices, prep times, macros, and counter pickup steps.
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build in dist/
+npm run preview    # serve the production build
+```
 
-Admin Counter & Analytics:
-Protected admin access (ADMIN01) enables one-time token redemption, live order status updates, menu CRUD with HTML5 Canvas local image compression, stock controls, and item-level sales analytics with CSV export.
+Requires Node.js 18+.
 
-Tech Stack & Deployment:
-Built with React, JavaScript, HTML5 Canvas, CSS (Fredoka and Poppins typography), and browser localStorage. Because it requires no external backend, the app deploys cleanly on GitHub Pages or Vercel—clone the repository, run npm install, and launch locally with npm start.
+## Demo logins
+
+- **Admin:** User ID `ADMIN01`, password `12345678`
+- **Student:** a valid ACE Engineering College roll number such as `23AG1A0501` (format `YYAG1ABBSS`).
+  The first-time password is the roll number itself; the app prompts for a change.
+
+Credentials and the `ADMIN01` account are defined in `src/config/constants.js`.
+
+## Structure
+
+```
+index.html              Vite entry (fonts, root div)
+src/
+  main.jsx              React bootstrap
+  App.jsx               Session, routing between student/admin views, cart + order state
+  index.css             Tailwind layers + custom animations
+  config/constants.js   Storage keys, admin ID, UPI apps, photo presets
+  data/initialMenu.js   Seed menu
+  utils/                storage, roll-number validation (aceec), image compression, order helpers, AI engine
+  components/
+    icons.jsx           Inline SVG icons
+    common/             QR code, shimmer image, veg/non-veg marker
+    auth/               Login/registration, change-password modal
+    student/            Menu, cart drawer, UPI payment, orders, tracker, receipt
+    admin/              Dashboard, token validator, menu manager, sales analytics
+    assistant/          Draggable Snacksy chatbot
+    dev/                Dev tools modal
+```
+
+## Going to production
+
+Passwords and orders are stored client-side only, which is fine for a demo. For real use, replace `readStorage` /
+`writeStorage` in `src/utils/storage.js` with API calls to a backend (users, menu, orders tables) and hash passwords server-side.
